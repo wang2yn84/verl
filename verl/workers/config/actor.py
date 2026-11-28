@@ -133,6 +133,9 @@ class ActorConfig(BaseConfig):
         optim (OptimizerConfig): Configuration for optimizer.
         use_fused_kernels (bool): Whether to use custom fused kernels (e.g., FlashAttention, fused MLP).
         data_loader_seed (int): Seed for data loader. If None, uses global seed.
+        defer_param_offload (bool): When True and param_offload is enabled, keep actor parameters
+            resident on device between old_log_prob and update_actor whenever no separate colocated
+            ref or critic model runs in between.
     """
 
     _mutable_fields = BaseConfig._mutable_fields | {
@@ -174,6 +177,7 @@ class ActorConfig(BaseConfig):
     ppo_epochs: int = 1
     shuffle: bool = False
     data_loader_seed: int = 42
+    defer_param_offload: bool = False
     checkpoint: CheckpointConfig = field(default_factory=CheckpointConfig)
     optim: OptimizerConfig = field(default_factory=OptimizerConfig)
     use_fused_kernels: bool = False

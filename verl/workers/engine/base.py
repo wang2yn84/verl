@@ -324,6 +324,7 @@ class BaseEngineCtx:
         self.mode = mode
         assert self.mode in ("train", "eval")
         self.disable_auto_offload = kwargs.pop("disable_auto_offload", False)
+        self.offload_on_exit = kwargs.pop("offload_on_exit", True)
         self.zero_grad_on_exit = kwargs.pop("zero_grad_on_exit", True)
 
     def _context_switch(self, device):
@@ -347,7 +348,8 @@ class BaseEngineCtx:
         self._context_switch(get_device_name())
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self._context_switch("cpu")
+        if self.offload_on_exit or exc_type is not None:
+            self._context_switch("cpu")
         self.engine.mode = None
 
 

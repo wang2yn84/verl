@@ -436,6 +436,7 @@ class TrainingWorker(Worker, DistProfilerExtension):
         global_token_num = tu.get(data, key="global_token_num")
         compute_loss = tu.get(data, key="compute_loss", default=True)
         disable_auto_offload = tu.get(data, key="disable_auto_offload", default=False)
+        offload_on_exit = tu.pop(data, key="offload_on_exit", default=True)
         no_lora_adapter = tu.pop(data, key="no_lora_adapter", default=False)
         images_seqlens = tu.get(data, key="images_seqlens", default=None)
 
@@ -455,7 +456,7 @@ class TrainingWorker(Worker, DistProfilerExtension):
         loss_function = self.loss_fn if compute_loss else None
 
         with (
-            self.engine.eval_mode(disable_auto_offload=disable_auto_offload),
+            self.engine.eval_mode(disable_auto_offload=disable_auto_offload, offload_on_exit=offload_on_exit),
             Timer(name="eval_batch", logger=None) as timer,
         ):
             adapter_ctx = self.engine.disable_adapter() if no_lora_adapter else nullcontext()

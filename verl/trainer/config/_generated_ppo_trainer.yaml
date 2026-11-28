@@ -101,6 +101,7 @@ actor_rollout_ref:
     ppo_epochs: 1
     shuffle: false
     data_loader_seed: 42
+    defer_param_offload: false
     checkpoint:
       _target_: verl.trainer.config.CheckpointConfig
       save_contents:
