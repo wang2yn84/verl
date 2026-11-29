@@ -286,9 +286,11 @@ class AutomodelEngine(BaseEngine):
         else:
             grad_norm_val = float(grad_norm)
 
-        # If grad_norm is not finite, skip the update
+        # If grad_norm is not finite or zero (e.g. all-zero-advantage RL batch), skip the update
         if not torch.isfinite(torch.tensor(grad_norm_val)):
             print(f"WARN: grad_norm is not finite: {grad_norm_val}")
+            self.optimizer.zero_grad()
+        elif grad_norm_val == 0.0:
             self.optimizer.zero_grad()
         else:
             self.optimizer.step()
