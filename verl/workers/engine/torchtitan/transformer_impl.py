@@ -472,9 +472,11 @@ class TorchTitanEngine(BaseEngine):
             ep_enabled=self.parallel_dims.ep_enabled,
         )
 
-        # if grad_norm is not finite, skip the update
+        # if grad_norm is not finite or zero (e.g. all-zero-advantage RL batch), skip the update
         if not torch.isfinite(grad_norm):
             logger.warning(f"grad_norm is not finite: {grad_norm}")
+            self.optimizer.zero_grad()
+        elif grad_norm == 0:
             self.optimizer.zero_grad()
         else:
             self.optimizer.step()
