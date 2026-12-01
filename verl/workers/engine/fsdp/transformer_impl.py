@@ -944,6 +944,12 @@ class FSDPEngine(BaseEngine):
                     "A quantized rollout needs full weights: set actor_rollout_ref.model.lora.merge=True "
                     "to sync merged LoRA weights"
                 )
+            # Cast FSDP2 FP32 master weights to BF16 before rollout quantization
+            # (matches get_per_tensor_param_shard); prevents Step-1 MXFP8/FP8_BLOCK KL jump (KI-39).
+            per_tensor_param = (
+                (name, tensor.to(torch.bfloat16) if tensor.is_floating_point() else tensor)
+                for name, tensor in per_tensor_param
+            )
             per_tensor_param = self._rollout_weight_quantizer(per_tensor_param)
         return per_tensor_param, peft_config
 
